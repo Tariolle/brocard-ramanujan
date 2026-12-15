@@ -8,13 +8,13 @@ For a natural number `n`, **`n! + 1` is a square exactly when `n` is 4, 5 or 7.*
 Erdos398.erdos_398 : {n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}
 ```
 
-[Lean declaration at the verified revision `72a35d0`](https://github.com/Tariolle/brocard-ramanujan/blob/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf/lean/Erdos398Statement.lean#L5-L14) · [Formal Conjectures target](https://github.com/google-deepmind/formal-conjectures/blob/24fc04406e4499e8d972cea132361e7fa540a082/FormalConjectures/ErdosProblems/398.lean) · [Recorded axioms](lean/axioms.txt#L42-L55)
+[Lean declaration at the verified revision `72a35d0`](https://github.com/Tariolle/brocard-ramanujan/blob/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf/lean/Erdos398Statement.lean#L5-L14) · [Formal Conjectures target](https://github.com/google-deepmind/formal-conjectures/blob/24fc04406e4499e8d972cea132361e7fa540a082/FormalConjectures/ErdosProblems/398.lean) · [Recorded axioms](lean/axioms.txt#L41-L55)
 
 The [factorial cutoff](#how-the-proof-works) comes from applying a spectral height inequality twice, so it no longer matters which factor of `n!/4` contains each prime power. This leaves `n < 1,000,000` for a certificate checked by Lean's kernel.
 
 ## Reproduce the full proof
 
-Use a checkout of [`72a35d0`](https://github.com/Tariolle/brocard-ramanujan/tree/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf) and the following prerequisites:
+Use a checkout of this repository (verified at [`72a35d0`](https://github.com/Tariolle/brocard-ramanujan/tree/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf); Lean sources are unchanged since) and the following prerequisites:
 
 - Python 3.10+ and Lean **4.34.1** ([`5045d00`](https://github.com/leanprover/lean4/commit/5045d0056413266e57c625dcd7c365b10e377c52)) on `PATH`. Check `lean --version` from the repository root.
 - Set `OAI_LEAN` to the [`openai/math` checkout's `lean/` directory](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean) at `d8a83e95f2784780115951f4e26343f0de305676`. Keep the original line endings.
@@ -49,7 +49,7 @@ This is a **source build**. A separate `leanchecker --fresh -v Erdos398Pure` run
 
 The three [equivalent formulations](lean/Erdos398Pure.lean) and [statement wrapper](lean/Erdos398Statement.lean) all report the same three axioms, with no extra theorem hypothesis, `sorryAx` or compiler-trusted finite decision.
 
-[Replay](lean/replay.py) checks the Lean version/commit and the [806 upstream Git blobs](lean/oai-blobs.txt), regenerates the certificate with LF line endings via [make_certificate.py](lean/make_certificate.py), checks [all 43 generated file hashes](lean/certificate-sha256.txt) and builds in a temporary directory. The [base](lean/BrocardKernel/Base.lean) and [join](lean/BrocardKernel/Certificate.lean) files are included for inspection; the 41 numbered data files are generated on demand. A full replay compiles 860 modules including 11 application modules (859 modules up through `Erdos398Pure`). Use `--full --skip-sieve` for the large bound alone or `--finite-only` for the finite theorem. Omitting `--full` skips the final classification.
+[Replay](lean/replay.py) checks the Lean version/commit and the [806 upstream Git blobs](lean/oai-blobs.txt), regenerates the certificate with LF line endings via [make_certificate.py](lean/make_certificate.py), checks [all 43 generated file hashes](lean/certificate-sha256.txt) and builds in a temporary directory. The [base](lean/BrocardKernel/Base.lean) and [join](lean/BrocardKernel/Certificate.lean) files are included for inspection; the 41 numbered data files are generated on demand. A full replay compiles 860 modules including 11 application modules (859 modules up through `Erdos398Pure`). Use `--full --skip-sieve` for the large bound alone or `--finite-only` for the finite theorem. Omitting `--full` skips attaching OpenAI's spectral inequality (`BrocardBound`) and the final classification.
 
 The previous [native checkpoint](https://github.com/Tariolle/brocard-ramanujan/tree/d7b08e3d5ff536f5f39830d547b6eab9cd64aef4), including the [original finite sieve](https://github.com/Tariolle/brocard-ramanujan/blob/d7b08e3d5ff536f5f39830d547b6eab9cd64aef4/lean/original/Brocard.lean), remains in Git history. It required one `native_decide` axiom, and is not imported by the current development.
 
