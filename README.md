@@ -12,6 +12,10 @@ Erdos398.erdos_398 : {n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}
 
 The [factorial cutoff](#how-the-proof-works) comes from applying a spectral height inequality twice, so it no longer matters which factor of `n!/4` contains each prime power. This leaves `n < 1,000,000` for a certificate checked by Lean's kernel.
 
+## Proof history
+
+The first complete Lean proof using only the three standard axioms is recorded in commit [`15f52f3`](https://github.com/Tariolle/brocard-ramanujan/commit/15f52f31b3aa42d7d742f93b5c2e710e75a14769), timestamped 15 December 2026 at 11:08:36 UTC. This is the commit timestamp, not the public release time.
+
 ## Reproduce the full proof
 
 Use a checkout of this repository (verified at [`72a35d0`](https://github.com/Tariolle/brocard-ramanujan/tree/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf); Lean sources are unchanged since) and the following prerequisites:
