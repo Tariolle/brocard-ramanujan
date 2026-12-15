@@ -149,7 +149,7 @@ machinery to~\eqref{eq:split} therefore requires three ingredients:
 Sections~\ref{sec:spectral} and~\ref{sec:cutoff} derive the oriented
 bound and the factorial cutoff. Section~\ref{sec:cert} completes the
 proof with the finite certificate. Section~\ref{sec:formal} maps the
-argument to Lean declarations and gives reproduction instructions.
+argument to Lean declarations and summarizes the verification setup.
 
 \subsection*{Related work}
 Berish's contemporaneous Lean proof~\cite{berish2026} also applies
@@ -697,71 +697,18 @@ All four final declarations report only the standard axioms \(\mathcal A\) under
 GMP-backed natural-number arithmetic.
 
 A full source build at revision \href{https://github.com/Tariolle/brocard-ramanujan/commit/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf}{\code{72a35d0}} under Lean~4.34.1
-using the pinned Mathlib cache~\cite{demoura-ullrich,mathlib-paper}
+(\code{5045d0056413}) against pinned \code{mathlib4} (\code{d13f23b723b8})
+and \code{openai/math} (\code{d8a83e95f278})~\cite{demoura-ullrich,openai-math,mathlib-paper}
 compiled all \(860\) modules through \code{Erdos398Statement}:
 \(806\) pinned OpenAI modules, \(43\) generated certificate modules and
 \(11\) application modules. In addition, a fresh-environment check
 (\verb|leanchecker --fresh -v Erdos398Pure|) rechecked the exported
 declarations of \code{Erdos398Pure} under the same Lean~4.34.1 kernel
 (not an independent kernel implementation such as \code{lean4lean} or
-\code{nanoda}).
+\code{nanoda}). A standalone replay script (\code{lean/replay.py}) and
+full local reproduction instructions are provided in the
+repository~\cite{tariolle-repo}.
 
-\subsection*{Reproduction}
-Table~\ref{tab:pins} lists the upstream revisions pinned for
-reproduction and the target revision used for statement comparison.
-
-\begin{table}[ht]
-\centering
-\caption{Upstream revisions for reproduction and statement comparison.}
-\label{tab:pins}
-\footnotesize
-\begin{tabular}{@{}ll@{}}
-\toprule
-Repository & Commit SHA \\
-\midrule
-\code{leanprover/lean4} (v4.34.1) & \code{5045d0056413266e57c625dcd7c365b10e377c52} \\
-\code{leanprover-community/mathlib4} & \code{d13f23b723b8a846827a245b89c10fc7d3f11612} \\
-\code{openai/math} & \code{d8a83e95f2784780115951f4e26343f0de305676} \\
-\midrule
-\code{google-deepmind/formal-conjectures}\(^*\) & \code{24fc04406e4499e8d972cea132361e7fa540a082} \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{0.88\linewidth}\scriptsize
-\(^*\)Statement-comparison reference only; not required to run \code{lean/replay.py}.
-\end{minipage}
-\end{table}
-
-With Lean~4.34.1 on \code{PATH}, a prepared Mathlib cache at the pinned
-revision, \code{OAI_LEAN} set to the pinned \code{openai/math/lean}
-directory and \code{MATHLIB} set to the Mathlib root, run the following
-from the root of~\cite{tariolle-repo} using Python~3.10 or later:
-\begin{quote}\small
-\verb|python3 lean/replay.py "$OAI_LEAN" "$MATHLIB" --full --jobs=3|
-\end{quote}
-The script verifies the Lean version and commit, checks all \(806\)
-upstream OpenAI Git blob hashes against \code{lean/oai-blobs.txt},
-regenerates all \(43\) certificate files with LF line endings via
-\code{lean/make_certificate.py}, checks their SHA-256 digests against
-\code{lean/certificate-sha256.txt}, and builds all modules in a fresh
-temporary directory while checking that no output contains
-\code{sorryAx} or \code{_native.native_decide} (pass
-\verb|--keep-temp| to retain the compiled \code{.olean} files for
-\code{leanchecker}). Note that the Mathlib revision and cache are
-supplied by the user and are not independently hashed by
-\code{replay.py}.
-
-\begin{remark}
-The repository also includes two independent paper-level notes,
-\code{OneInterval.txt} (in \code{notes/one-interval}) and
-\code{SpectralPullback.txt} (in \code{notes/spectral-pullback}),
-deriving explicit cutoffs of \(10^6\) and \(2^{27}\) directly from the
-preprint formulations~\cite{openai-spectral,beal}, accompanied by
-standalone Python and C++ finite sieves. The Lean proof documented above
-does not depend on those notes.
-\end{remark}
-
-\clearpage
 \section*{Contributions}
 Florent Tariolle selected the problem and set the goal of an exact
 classification. He pointed the agents to OpenAI's \(abc\)
