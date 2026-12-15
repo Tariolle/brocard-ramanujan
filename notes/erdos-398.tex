@@ -84,8 +84,8 @@ Ramanujan independently posed the same question in
 namely \(4!+1=5^2\), \(5!+1=11^2\) and \(7!+1=71^2\). Erd\H{o}s and
 Graham~\cite[p.~77]{erdos-graham} note the conjecture that no further
 solutions exist (calling it ``almost certainly true''); the problem is
-cataloged as Problem~\#398 in Bloom's list~\cite{bloom398} and appears
-as an open target in Google DeepMind's \emph{Formal Conjectures}
+cataloged as Problem~\#398 in Bloom's list~\cite{bloom398} and is stated
+in Google DeepMind's \emph{Formal Conjectures}
 benchmark~\cite{formal-conjectures}.
 
 Overholt~\cite{overholt1993} showed that a weak form of Szpiro's
@@ -146,14 +146,17 @@ machinery to~\eqref{eq:split} therefore requires three ingredients:
   kernel without \code{native_decide}.
 \end{enumerate}
 
-The paper is organized as follows. Section~\ref{sec:spectral} states the
-formalized degree-six cyclic spectral inequality and derives the
-oriented height bound (Lemma~\ref{lem:oriented}).
-Section~\ref{sec:cutoff} combines both orientations to prove \(n<10^6\)
-(Lemma~\ref{lem:cutoff}). Section~\ref{sec:cert} describes the finite
-modular certificate and completes the proof of Theorem~\ref{thm:main}.
-Section~\ref{sec:formal} documents the Lean~4 formalization, axiom
-footprint and reproduction procedure.
+Sections~\ref{sec:spectral} and~\ref{sec:cutoff} derive the oriented
+bound and the factorial cutoff. Section~\ref{sec:cert} completes the
+proof with the finite certificate. Section~\ref{sec:formal} maps the
+argument to Lean declarations and gives reproduction instructions.
+
+\subsection*{Related work}
+Berish's contemporaneous Lean proof~\cite{berish2026} also applies
+OpenAI's cyclic comparison in both orientations. The treatment of small
+prime multiplicities differs: Berish sums a weight of period \(12\)
+over prime powers to obtain \(n<49\,152\), whereas the primorial and
+binomial bounds in Section~\ref{sec:cutoff} give \(n<10^6\).
 
 \section{An oriented height bound}\label{sec:spectral}
 
@@ -629,7 +632,7 @@ theorem erdos_398_isSquare (n : ℕ) :
 theorem erdos_398_set : {n : ℕ | IsSquare (n.factorial + 1)} = {4,5,7}
 \end{verbatim}
 \end{quote}
-In addition, \code{lean/Erdos398Statement.lean} wraps \code{erdos_398}
+In addition, \href{https://github.com/Tariolle/brocard-ramanujan/blob/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf/lean/Erdos398Statement.lean\#L5-L14}{\code{lean/Erdos398Statement.lean}} wraps \code{erdos_398}
 to match the exact target signature of Google DeepMind's \emph{Formal
 Conjectures}~\cite{formal-conjectures}:
 \begin{quote}\small\microtypesetup{expansion=false}
@@ -688,7 +691,7 @@ All four final declarations report only the standard axioms \(\mathcal A\) under
 \code{native_decide}), while still relying on Lean's kernel and its
 GMP-backed natural-number arithmetic.
 
-A fresh replay at revision \code{72a35d0} under Lean~4.34.1
+A source build at revision \href{https://github.com/Tariolle/brocard-ramanujan/commit/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf}{\code{72a35d0}} under Lean~4.34.1
 used the pinned Mathlib cache~\cite{demoura-ullrich,mathlib-paper}.
 It compiled all \(860\) modules, including \code{Erdos398Statement}:
 \(806\) pinned OpenAI modules, \(43\) generated certificate modules and
