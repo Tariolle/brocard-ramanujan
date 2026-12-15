@@ -149,7 +149,7 @@ machinery to~\eqref{eq:split} therefore requires three ingredients:
 Sections~\ref{sec:spectral} and~\ref{sec:cutoff} derive the oriented
 bound and the factorial cutoff. Section~\ref{sec:cert} completes the
 proof with the finite certificate. Section~\ref{sec:formal} maps the
-argument to Lean declarations and gives reproduction instructions.
+argument to Lean declarations and summarizes the verification setup.
 
 \subsection*{Related work}
 Berish's contemporaneous Lean proof~\cite{berish2026} also applies
@@ -181,9 +181,8 @@ associated to a primitive cube root of unity \(\omega\in\Qbar\) with
 \(\omega^2+\omega+1=0\)) applies to any inverse-stable finite set
 \(R\subset\Qbar\setminus\{0,1,-1\}\). In our degree-six specialization
 (Lemma~\ref{lem:oriented}), the set \(R=\{z,z^{-1}\}\) has
-cardinality~\(2\) (with \(z=(y+x)^2\in\mathbb Q(\sqrt{uv})\) quadratic
-over~\(\mathbb Q\)), so adjoining cube roots produces a degree-six
-configuration. The hexagonal shape carries two flag orbits indexed by
+cardinality~\(2\) with \(z\) quadratic over~\(\mathbb Q\), so adjoining
+cube roots produces a degree-six configuration. The hexagonal shape carries two flag orbits indexed by
 \(s\in\{+,-\}\), with signs \(\varepsilon_+=+1\) (short flags) and
 \(\varepsilon_-=-1\) (long flags), log-weights
 \[
@@ -305,7 +304,9 @@ Then
 \begin{proof}
 Choose \(x,y\in\Qbar\) with \(x^2=u\) and \(y^2=v\), and put
 \(a=y+x\), \(b=y-x\), and \(z=a/b=(y+x)/(y-x)\). Since
-\(ab=y^2-x^2=v-u=1\), both \(a\) and \(b\) are algebraic units, and
+\(ab=y^2-x^2=v-u=1\), both \(a\) and \(b\) are algebraic units,
+\(z=(y+x)^2=u+v+2xy\in\mathbb Q(\sqrt{uv})\) is quadratic
+over~\(\mathbb Q\), and
 \[
   z - 1 = \frac{2x}{y-x}, \qquad z + 1 = \frac{2y}{y-x}.
 \]
@@ -431,12 +432,13 @@ Applying Proposition~\ref{prop:oai} with \(q=4\) and \(|R|=2\) (so
       + \max\bigl\{0,\,\log 3 + \mathrm{budget}(4)\bigr\}.
 \]
 Numerically, \(\mathrm{budget}(4) = \tfrac{14}{3}\log 4 - 2\log 3 - 4.83 = -0.55785\ldots\),
-so the constant term on the right equals \(1.78321\ldots \le 2.333\).
-To obtain the bound \(2.333\) directly, \code{lean/HeightBridge.lean}
-reuses OpenAI's lemma
-\oai{Cyclic/DegreeSixBound.lean\#L307-L310}{\code{overhead}}, which
-includes an extra \(\tfrac12\log 3\) term unneeded here (totaling
-\(2.33252\ldots\le 2.333\)), yielding~\eqref{eq:gain}.
+so the constant term on the right equals
+\(1.78321\ldots \le 2.333\),\footnote{The looser constant \(2.333\) is
+chosen to match \code{lean/HeightBridge.lean}, which reuses OpenAI's
+pre-proved lemma
+\oai{Cyclic/DegreeSixBound.lean\#L307-L310}{\code{overhead}} containing
+an extra \(\tfrac12\log 3\) term (totaling \(2.33252\ldots\)).}
+yielding~\eqref{eq:gain}.
 \end{proof}
 
 \section{The factorial cutoff}\label{sec:cutoff}
@@ -513,10 +515,13 @@ prime. Likewise \(B\le (n+1)2^n\). Using \(\log 2 < 0.694\),
 \]
 
 Assume now for contradiction that \(n\ge 10^6\). Integrating \(\log x\)
-gives \(\log(n!)\ge n(\log n - 1)\). Together with
-\(\log n\ge\log(10^6)>13.8\) and \(\log 4<3\), equation~\eqref{eq:split}
-yields \(L = \log(n!) - \log 4 \ge 12.8n - 3\). Since \(1\le X<Y=X+1\le 2X\),
-we have \(\log Y \le \log X + \log 2 < \log X + 1\), so
+gives \(\log(n!)\ge n(\log n - 1)\). To avoid further numerical
+approximations for small logarithms, we use the elementary inequality
+\(\log t \le t - 1\) (\(t>0\)), which gives \(\log 2\le 1\),
+\(\log 3\le 2\) and \(\log 4\le 3\). Together with
+\(\log n\ge\log(10^6)>13.8\), equation~\eqref{eq:split} yields
+\(L = \log(n!) - \log 4 \ge 12.8n - 3\). Since \(1\le X<Y=X+1\le 2X\),
+we have \(\log Y \le \log X + \log 2 \le \log X + 1\), so
 \(2\log Y \le L + 1\). Bounding the maximum in~\eqref{eq:bound} by
 \(20 + \tfrac23\log Y \le 20 + \tfrac13(L+1)\) and subtracting \(L/3\)
 from both sides yields
@@ -528,7 +533,7 @@ from both sides yields
                      + 0.536(14) + 1.392\log 3\\
                     &< 1.66059n + 35.29 < 1.661n + 36,
 \end{align*}
-where the last line holds even with the crude bound \(\log 3\le 2\).
+using \(\log 3\le 2\) in the last step.
 Combining the two displays gives \(1.672n - 1 < 1.661n + 36\), hence
 \(n < 3364\), contradicting \(n\ge 10^6\). Therefore \(n<10^6\).
 \end{proof}
@@ -691,80 +696,21 @@ All four final declarations report only the standard axioms \(\mathcal A\) under
 \code{native_decide}), while still relying on Lean's kernel and its
 GMP-backed natural-number arithmetic.
 
-A source build at revision \href{https://github.com/Tariolle/brocard-ramanujan/commit/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf}{\code{72a35d0}} under Lean~4.34.1
-used the pinned Mathlib cache~\cite{demoura-ullrich,mathlib-paper}.
-It compiled all \(860\) modules, including \code{Erdos398Statement}:
-\(806\) pinned OpenAI modules, \(43\) generated certificate modules and
-\(11\) application modules.
+A clean source build at revision \href{https://github.com/Tariolle/brocard-ramanujan/commit/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf}{\code{72a35d0}} under Lean~4.34.1
+(\code{5045d0056413}) compiled \(860\) modules through
+\code{Erdos398Statement}: \(806\) pinned \code{openai/math} modules
+(\code{d8a83e95f278}), \(43\) generated certificate modules and \(11\)
+application modules~\cite{demoura-ullrich,openai-math,mathlib-paper}.
+The build used the compiled cache of pinned \code{mathlib4}
+(\code{d13f23b723b8}) and its dependencies rather than rebuilding them.
+Separately, \verb|leanchecker --fresh -v Erdos398Pure| rechecked the
+exported declarations at the earlier revision
+\href{https://github.com/Tariolle/brocard-ramanujan/commit/15f52f31b3aa42d7d742f93b5c2e710e75a14769}{\code{15f52f3}}.
+It used the same Lean~4.34.1 kernel, not an independent implementation,
+and did not cover the later statement wrapper. The repository provides
+a standalone replay script (\code{lean/replay.py}) and reproduction
+instructions~\cite{tariolle-repo}.
 
-\begin{samepage}
-The earlier clean build at revision \code{15f52f31} compiled \(859\)
-modules through \code{Erdos398Pure}. The separate run of
-\verb|leanchecker --fresh -v Erdos398Pure| succeeded with the same
-Lean~4.34.1 kernel. It rechecked the exported declarations in a fresh
-environment, not with a second implementation such as \code{lean4lean}
-or \code{nanoda}. The new wrapper was checked by the full replay;
-it was not a target of that \code{leanchecker} run.
-\par
-\end{samepage}
-
-\subsection*{Reproduction}
-Table~\ref{tab:pins} lists the upstream revisions pinned for
-reproduction and the target revision used for statement comparison.
-
-\begin{table}[ht]
-\centering
-\caption{Upstream revisions for reproduction and statement comparison.}
-\label{tab:pins}
-\footnotesize
-\begin{tabular}{@{}ll@{}}
-\toprule
-Repository & Commit SHA \\
-\midrule
-\code{leanprover/lean4} (v4.34.1) & \code{5045d0056413266e57c625dcd7c365b10e377c52} \\
-\code{leanprover-community/mathlib4} & \code{d13f23b723b8a846827a245b89c10fc7d3f11612} \\
-\code{openai/math} & \code{d8a83e95f2784780115951f4e26343f0de305676} \\
-\midrule
-\code{google-deepmind/formal-conjectures}\(^*\) & \code{24fc04406e4499e8d972cea132361e7fa540a082} \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{0.88\linewidth}\scriptsize
-\(^*\)Statement-comparison reference only; not required to run \code{lean/replay.py}.
-\end{minipage}
-\end{table}
-
-With Lean~4.34.1 on \code{PATH}, a prepared Mathlib cache at the pinned
-revision, \code{OAI_LEAN} set to the pinned \code{openai/math/lean}
-directory and \code{MATHLIB} set to the Mathlib root, run the following
-from the root of~\cite{tariolle-repo} using Python~3.10 or later:
-\begin{quote}\small
-\verb|python3 lean/replay.py "$OAI_LEAN" "$MATHLIB" --full --jobs=3|
-\end{quote}
-The script verifies the Lean version and commit, checks all \(806\)
-upstream OpenAI Git blob hashes against \code{lean/oai-blobs.txt},
-regenerates all \(43\) certificate files with LF line endings via
-\code{lean/make_certificate.py}, checks their SHA-256 digests against
-\code{lean/certificate-sha256.txt}, and builds all modules in a fresh
-temporary directory while checking that no output contains
-\code{sorryAx} or \code{_native.native_decide}. Note that the Mathlib
-revision and cache are supplied by the user and are not independently
-hashed by \code{replay.py}; furthermore, because \code{replay.py}
-deletes its temporary build directory on exit, invoking
-\code{leanchecker} on the resulting \code{.olean} files requires
-modifying the script to retain that directory.
-
-\begin{remark}
-The repository also includes two independent paper-level notes,
-\code{OneInterval.txt} (in \code{notes/one-interval}) and
-\code{SpectralPullback.txt} (in \code{notes/spectral-pullback}),
-deriving explicit cutoffs of \(10^6\) and \(2^{27}\) directly from the
-preprint formulations~\cite{openai-spectral,beal}, accompanied by
-standalone Python and C++ finite sieves. The Lean proof documented above
-does not depend on those notes.
-\end{remark}
-
-\clearpage
 \section*{Contributions}
 Florent Tariolle selected the problem and set the goal of an exact
 classification. He pointed the agents to OpenAI's \(abc\)
