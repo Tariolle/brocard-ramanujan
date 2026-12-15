@@ -94,10 +94,13 @@ def regenerate_certificate(lean_dir: Path) -> dict[str, bytes]:
 
 @contextlib.contextmanager
 def build_workspace(keep_temp: bool):
-    """Yield a fresh temporary build directory, deleting it on exit unless ``keep_temp``."""
+    """Yield a fresh build directory; retain and report it only with ``keep_temp``."""
     if keep_temp:
         path = Path(tempfile.mkdtemp(prefix="brocard398-"))
-        yield path
+        try:
+            yield path
+        finally:
+            print(f"Kept temporary build directory: {path}", flush=True)
     else:
         with tempfile.TemporaryDirectory(prefix="brocard398-") as tmp_dir:
             yield Path(tmp_dir)
@@ -245,9 +248,6 @@ def main() -> None:
                     done.add(module)
                     del running[module]
                     print(f"{len(done)}/{len(deps)} OK {module}", flush=True)
-
-        if args.keep_temp:
-            print(f"Kept temporary build directory: {root}", flush=True)
 
     print("Replay complete. Inspect the printed theorem/axiom lists and any explicit hypotheses.")
 

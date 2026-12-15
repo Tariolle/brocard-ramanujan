@@ -696,18 +696,20 @@ All four final declarations report only the standard axioms \(\mathcal A\) under
 \code{native_decide}), while still relying on Lean's kernel and its
 GMP-backed natural-number arithmetic.
 
-A full source build at revision \href{https://github.com/Tariolle/brocard-ramanujan/commit/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf}{\code{72a35d0}} under Lean~4.34.1
-(\code{5045d0056413}) against pinned \code{mathlib4} (\code{d13f23b723b8})
-and \code{openai/math} (\code{d8a83e95f278})~\cite{demoura-ullrich,openai-math,mathlib-paper}
-compiled all \(860\) modules through \code{Erdos398Statement}:
-\(806\) pinned OpenAI modules, \(43\) generated certificate modules and
-\(11\) application modules. In addition, a fresh-environment check
-(\verb|leanchecker --fresh -v Erdos398Pure|) rechecked the exported
-declarations of \code{Erdos398Pure} under the same Lean~4.34.1 kernel
-(not an independent kernel implementation such as \code{lean4lean} or
-\code{nanoda}). A standalone replay script (\code{lean/replay.py}) and
-full local reproduction instructions are provided in the
-repository~\cite{tariolle-repo}.
+A clean source build at revision \href{https://github.com/Tariolle/brocard-ramanujan/commit/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf}{\code{72a35d0}} under Lean~4.34.1
+(\code{5045d0056413}) compiled \(860\) modules through
+\code{Erdos398Statement}: \(806\) pinned \code{openai/math} modules
+(\code{d8a83e95f278}), \(43\) generated certificate modules and \(11\)
+application modules~\cite{demoura-ullrich,openai-math,mathlib-paper}.
+The build used the compiled cache of pinned \code{mathlib4}
+(\code{d13f23b723b8}) and its dependencies rather than rebuilding them.
+Separately, \verb|leanchecker --fresh -v Erdos398Pure| rechecked the
+exported declarations at the earlier revision
+\href{https://github.com/Tariolle/brocard-ramanujan/commit/15f52f31b3aa42d7d742f93b5c2e710e75a14769}{\code{15f52f3}}.
+It used the same Lean~4.34.1 kernel, not an independent implementation,
+and did not cover the later statement wrapper. The repository provides
+a standalone replay script (\code{lean/replay.py}) and reproduction
+instructions~\cite{tariolle-repo}.
 
 \section*{Contributions}
 Florent Tariolle selected the problem and set the goal of an exact
