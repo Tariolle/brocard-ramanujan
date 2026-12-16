@@ -1,3 +1,4 @@
+\pdfoutput=1
 % Compile in the directory containing erdos-398.tex and erdos-398.bib:
 % pdflatex erdos-398 && bibtex erdos-398 && pdflatex erdos-398 && pdflatex erdos-398
 \documentclass[11pt,a4paper,reqno]{amsart}
@@ -34,7 +35,6 @@
 \newcommand{\Cp}{\mathbb C_p}
 \newcommand{\oai}[2]{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal/#1}{#2}}
 \newcommand{\oairoot}[2]{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/#1}{#2}}
-\newcommand{\repo}[2]{\href{https://github.com/Tariolle/brocard-ramanujan/blob/main/#1}{#2}}
 
 \hyphenation{equiv-a-lent OpenAI}
 \raggedbottom
@@ -42,31 +42,33 @@
 \linespread{1.025}
 
 % Keep the title in mixed case and the byline visually quiet.
-\DeclareRobustCommand{\notetitle}{%
+\DeclareRobustCommand{\papertitle}{%
   \LARGE A Lean Proof of the\\[.34em] Brocard--Ramanujan Conjecture}
-\DeclareRobustCommand{\notebyline}{%
-  \normalsize\scshape\href{https://tariolle.com/}{\color{black}Florent Tariolle}}
-\title{\notetitle}
-\author{\notebyline}
+\DeclareRobustCommand{\paperbyline}{%
+  \normalsize\scshape\href{https://orcid.org/0009-0007-4877-3845}{\color{black}Florent Tariolle}}
+\title{\papertitle}
+\author{\paperbyline}
+\email{florent.tariolle@gmail.com}
+\urladdr{https://tariolle.com/}
 \subjclass[2020]{11D61, 11Y50, 68V20}
 \keywords{Brocard--Ramanujan problem, Erd\H{o}s problem 398, spectral height inequality, Lean~4, formal verification}
 
 \begin{document}
 
 \begin{abstract}
-We give an unconditional, machine-checked Lean~4 proof resolving the
+We give an unconditional, machine-checked proof in Lean~4 resolving the
 Brocard--Ramanujan problem (Erd\H{o}s problem~\#398): for
 \(n\in\mathbb N\), the integer \(n!+1\) is a square if and only if
-\(n\in\{4,5,7\}\). The proof applies a formalized degree-six cyclic
-spectral height inequality due to OpenAI twice, in opposite
-orientations, to the consecutive coprime factors of \(n!/4\). Summing
-both orientations removes any dependence on how prime powers distribute
-between the two factors and, without factoring \(m\), forces
+\(n\in\{4,5,7\}\). For any solution \(n!+1=m^2\) with \(n\ge 15\) and
+\(m>0\), the proof applies a recently formalized degree-six cyclic
+spectral height inequality twice, in opposite orientations, to the
+consecutive coprime factors \((m-1)/2\) and \((m+1)/2\) of \(n!/4\).
+Summing both orientations removes any dependence on how prime powers
+distribute between the two factors and, without factoring \(m\), forces
 \(n<10^6\) via elementary primorial and binomial bounds. A modular
-certificate checked inside the Lean kernel excludes every \(n\) from
-\(8\) through \(999\,999\). The complete classification depends only on
-Lean's three standard axioms, with no \code{sorry}, no
-\code{native_decide} and no unformalized number-theoretic hypothesis.
+certificate checked inside the Lean kernel excludes every integer \(n\)
+with \(8\le n<10^6\). The complete classification depends only on
+Lean's three standard axioms, with no additional hypotheses.
 \end{abstract}
 
 \maketitle
@@ -121,11 +123,11 @@ inequality in OpenAI's Lean library~\cite{openai-math} (related to the
 preprints~\cite{openai-spectral,beal}). We emphasize two points. First,
 the proof invokes the cyclic specialization of the spectral inequality
 directly and does \emph{not} assume Beal's conjecture. Second, because
-OpenAI's spectral inequality is itself formalized in Lean~4, the final
+this spectral inequality is itself formalized in Lean~4, the final
 classification is verified unconditionally by the Lean kernel and does
 not rely on any unrefereed manuscript.
 
-In OpenAI's application to Beal's conjecture, the summands are assumed
+In the application to Beal's conjecture~\cite{beal}, the summands are assumed
 to be powerful (in fact \(3\)-full or \(4\)-full), which excludes primes
 of small multiplicity. By contrast, a factorial contains many primes of
 multiplicity one (every prime in \((n/2,n]\)). Adapting the spectral
@@ -151,20 +153,21 @@ bound and the factorial cutoff. Section~\ref{sec:cert} completes the
 proof with the finite certificate. Section~\ref{sec:formal} maps the
 argument to Lean declarations and summarizes the verification setup.
 
-\subsection*{Related work}
-Berish's contemporaneous Lean proof~\cite{berish2026} also applies
-OpenAI's cyclic comparison in both orientations. The treatment of small
-prime multiplicities differs: Berish sums a weight of period \(12\)
-over prime powers to obtain \(n<49\,152\), whereas the primorial and
-binomial bounds in Section~\ref{sec:cutoff} give \(n<10^6\).
+\begin{remark}
+After the formalization in this paper was completed, we became aware of
+an independent, contemporaneous Lean~4 proof of Theorem~\ref{thm:main}
+by Berish~\cite{berish2026}, which also applies the two-orientation
+cyclic comparison while treating small prime multiplicities via a
+period-\(12\) weight over prime powers.
+\end{remark}
 
 \section{An oriented height bound}\label{sec:spectral}
 
 \subsection*{Approximate derivations and the degree-six cyclic inequality}
 For each prime \(p\), equip the completed algebraic closure \(\Cp\) of
 \(\Qpbar\) with the absolute value normalized by \(|p|_p = p^{-1}\), and
-write \(v_p(x) = -\log|x|_p/\log p\) so that \(v_p(p)=1\). Following
-OpenAI's formalization (\oai{Jets.lean\#L14-L37}{\code{Jets.lean}}), an
+write \(v_p(x) = -\log|x|_p/\log p\) so that \(v_p(p)=1\). Following~\cite{openai-math}
+(\oai{Jets.lean\#L14-L37}{\code{Jets.lean}}), an
 \emph{approximate derivation} at \(p\) is a map \(D:\Qpbar\to\Cp\)
 satisfying
 \[
@@ -176,7 +179,7 @@ write \(\mathrm{JBound}_p(x;c,d)\) to mean that \(v_p(x)\ge c\) and
 \(v_p(Dx)\ge d\) for every approximate derivation \(D\) at \(p\), and
 \(\mathrm{JExact}_p(x;c,d)\) if in addition \(v_p(x)=c\).
 
-OpenAI's cyclic construction for the hexagonal shape (\(n=3\),
+The cyclic construction of~\cite{openai-math} for the hexagonal shape (\(n=3\),
 associated to a primitive cube root of unity \(\omega\in\Qbar\) with
 \(\omega^2+\omega+1=0\)) applies to any inverse-stable finite set
 \(R\subset\Qbar\setminus\{0,1,-1\}\). In our degree-six specialization
@@ -236,7 +239,7 @@ We say that a quadruple \((p,q,z,g_p)\) with \(z\in\Qpbar\) and
   \(g_p \le 2\,\mathrm{vf}(p,s) + \min\{0,\,\mathrm{depth}(p,s,m)-1\}\).
 \end{itemize}
 
-The global input from OpenAI's library is the following formalized
+The global input from~\cite{openai-math} is the following formalized
 theorem, obtained by composing
 \oai{SpectralBound/Inequality.lean\#L19-L31}{\code{Spectral.inequality}},
 \oai{Cyclic/Bridge.lean}{\code{global_of_spectral}} and
@@ -434,9 +437,9 @@ Applying Proposition~\ref{prop:oai} with \(q=4\) and \(|R|=2\) (so
 Numerically, \(\mathrm{budget}(4) = \tfrac{14}{3}\log 4 - 2\log 3 - 4.83 = -0.55785\ldots\),
 so the constant term on the right equals
 \(1.78321\ldots \le 2.333\),\footnote{The looser constant \(2.333\) is
-chosen to match \code{lean/HeightBridge.lean}, which reuses OpenAI's
+chosen to match \code{lean/HeightBridge.lean}, which reuses the
 pre-proved lemma
-\oai{Cyclic/DegreeSixBound.lean\#L307-L310}{\code{overhead}} containing
+\oai{Cyclic/DegreeSixBound.lean\#L307-L310}{\code{overhead}} from~\cite{openai-math} containing
 an extra \(\tfrac12\log 3\) term (totaling \(2.33252\ldots\)).}
 yielding~\eqref{eq:gain}.
 \end{proof}
@@ -638,7 +641,7 @@ theorem erdos_398_set : {n : ℕ | IsSquare (n.factorial + 1)} = {4,5,7}
 \end{verbatim}
 \end{quote}
 In addition, \href{https://github.com/Tariolle/brocard-ramanujan/blob/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf/lean/Erdos398Statement.lean\#L5-L14}{\code{lean/Erdos398Statement.lean}} wraps \code{erdos_398}
-to match the exact target signature of Google DeepMind's \emph{Formal
+to match the exact target signature of \emph{Formal
 Conjectures}~\cite{formal-conjectures}:
 \begin{quote}\small\microtypesetup{expansion=false}
 \begin{verbatim}
@@ -651,7 +654,7 @@ end Erdos398
 Notably, this statement uses only standard Mathlib and core primitives
 (\code{Nat.factorial}, exponentiation and \code{Set}); auditing the
 theorem statement requires trusting no custom definitions from either
-OpenAI's library or this repository.
+\code{openai/math} or this repository.
 
 \subsection*{Paper-to-Lean correspondence}
 Table~\ref{tab:blueprint} maps each step of the paper to its Lean
@@ -660,7 +663,7 @@ Here \(\mathcal A\) denotes Lean's three standard axioms
 \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The
 module \code{lean/Conditional.lean} cleanly isolates the reduction
 from Brocard--Ramanujan to the typed hypothesis \code{Global Shape.Local},
-allowing readers to audit the application independently of OpenAI's
+allowing readers to audit the application independently of the underlying
 spectral proof.
 
 \begin{table}[ht]
@@ -700,12 +703,13 @@ A clean source build at revision \href{https://github.com/Tariolle/brocard-raman
 (\code{5045d0056413}) compiled \(860\) modules through
 \code{Erdos398Statement}: \(806\) pinned \code{openai/math} modules
 (\code{d8a83e95f278}), \(43\) generated certificate modules and \(11\)
-application modules~\cite{demoura-ullrich,openai-math,mathlib-paper}.
+application modules~\cite{openai-math,demoura-ullrich,mathlib-paper}.
 The build used the compiled cache of pinned \code{mathlib4}
 (\code{d13f23b723b8}) and its dependencies rather than rebuilding them.
 Separately, \verb|leanchecker --fresh -v Erdos398Pure| rechecked the
 exported declarations at the earlier revision
-\href{https://github.com/Tariolle/brocard-ramanujan/commit/15f52f31b3aa42d7d742f93b5c2e710e75a14769}{\code{15f52f3}}.
+\href{https://github.com/Tariolle/brocard-ramanujan/commit/15f52f31b3aa42d7d742f93b5c2e710e75a14769}{\code{15f52f3}}
+(15~December~2026).
 It used the same Lean~4.34.1 kernel, not an independent implementation,
 and did not cover the later statement wrapper. The repository provides
 a standalone replay script (\code{lean/replay.py}) and reproduction
@@ -713,13 +717,13 @@ instructions~\cite{tariolle-repo}.
 
 \section*{Contributions}
 Florent Tariolle selected the problem and set the goal of an exact
-classification. He pointed the agents to OpenAI's \(abc\)
-proof~\cite{openai-abc}, which yielded finiteness but no practical cutoff.
+classification. He pointed the agents to the effective \(abc\)
+formalization~\cite{openai-abc}, which yielded finiteness but no practical cutoff.
 After the initial approaches stalled, he redirected the search. Noticing
-a similarity between the equation in OpenAI's Beal preprint~\cite{beal}
+a similarity between the equation in the Beal preprint~\cite{beal}
 and Brocard's equation, he flagged the preprint as a new lead.
 GPT-6.3 Astra agents found how to apply the spectral inequality to
-Brocard and formalized the complete proof in Lean. The final proof does
+Brocard's equation and formalized the complete proof in Lean. The final proof does
 not use the \(abc\) argument.
 
 OpenAI
@@ -733,7 +737,8 @@ certificate.
 
 \begingroup
 \sloppy
-\bibliographystyle{amsplain}
+\bibliographystyle{unsrt}
 \bibliography{erdos-398}
 \endgroup
+\bigskip
 \end{document}
