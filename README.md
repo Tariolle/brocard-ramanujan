@@ -53,6 +53,10 @@ The three [equivalent formulations](lean/Erdos398Pure.lean) and [statement wrapp
 
 The first complete Lean proof using only the three standard axioms was committed in [`15f52f3`](https://github.com/Tariolle/brocard-ramanujan/commit/15f52f31b3aa42d7d742f93b5c2e710e75a14769) (15 December 2026, 11:08:36 UTC). The earlier [native checkpoint](https://github.com/Tariolle/brocard-ramanujan/tree/d7b08e3d5ff536f5f39830d547b6eab9cd64aef4), including the [original finite sieve](https://github.com/Tariolle/brocard-ramanujan/blob/d7b08e3d5ff536f5f39830d547b6eab9cd64aef4/lean/original/Brocard.lean), remains in Git history; it required one `native_decide` axiom and is not imported by the current development.
 
+## Independent AI-assisted verification
+
+Erdős Problem a Day independently rebuilt the [submitted Lean 4.36.0 package at `0648262`](https://github.com/Tariolle/brocard-ramanujan/tree/064826230832ae3fdbad50cc0b242df1a528839b) in an AI-assisted review. The reviewers checked that the theorem has the same type as the Formal Conjectures statement, ran `leanchecker --fresh Solution`, and rechecked the finite sieve in separately written code. The theorem uses only Lean's three standard axioms. See the [public review](https://erdosproblemaday.com/submission/6bvhda) and [verification bundle](https://github.com/pw/erdosproblemaday-verification/tree/main/398/tariolle-lean-rebuilt). This is separate from Palomar registration and does not constitute human peer review of the upstream spectral inequality.
+
 ## Mathematical notes and separate finite checks
 
 These standalone notes and finite checkers are not imported by the Lean proof:
