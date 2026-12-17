@@ -59,3 +59,17 @@ These standalone notes and finite checkers are not imported by the Lean proof:
 
 1. [One interval](notes/one-interval/OneInterval.txt): a pen-and-paper derivation using the preprint's two-layer inequality (not a proof of the underlying preprint). The Lean proof above uses a related formal interface. Run `python3 notes/one-interval/verify.py` for an independent rational-constant and finite-sieve check through 999,999.
 2. [Spectral pullback](notes/spectral-pullback/SpectralPullback.txt): an alternative source-pinned reduction with a higher cutoff. Its [C++ checker](notes/spectral-pullback/finite.cpp) covers `0 ≤ n < 2²⁷`; reproduction commands are in §4. Both notes specify their mathematical inputs.
+
+## Citation
+
+```bibtex
+@misc{tariolle2026brocard,
+  title  = {A {Lean} Proof of the {Brocard-Ramanujan} Conjecture},
+  author = {Florent Tariolle},
+  year   = {2026},
+  eprint = {2612.26449},
+  archivePrefix = {arXiv},
+  primaryClass = {math.NT},
+  url    = {https://arxiv.org/abs/2612.26449}
+}
+```
