@@ -1,6 +1,6 @@
 # A Lean Proof of the Brocard–Ramanujan Conjecture (Erdős #398)
 
-[**Paper (PDF)**](notes/erdos-398.pdf) · [LaTeX source](notes/erdos-398.tex) · [BibTeX bibliography](notes/erdos-398.bib)
+[**Paper (arXiv)**](https://arxiv.org/abs/2612.26449) · [LaTeX source](notes/erdos-398.tex) · [BibTeX bibliography](notes/erdos-398.bib)
 
 For a natural number `n`, **`n! + 1` is a square exactly when `n` is 4, 5 or 7.**
 
@@ -40,8 +40,8 @@ This is a **source build**. A separate `leanchecker --fresh -v Erdos398Pure` run
 
 ## How the proof works
 
-1. **Large case.** If `n! + 1 = m²` with `n ≥ 15` and `m > 0`, then `X = (m−1)/2` and `Y = (m+1)/2` are consecutive, coprime integers with `XY = n!/4`. Apply the [cyclic spectral estimate](lean/BrocardBound.lean#L10-L12) from OpenAI's `openai/math` library to `(X,Y)` and `(-Y,-X)`. [Adding the two bounds](lean/PrimeBook.lean#L120) gives every prime dividing `XY` the same leading coefficient, `0.309 + 0.155 = 0.464`. For `L = log(XY)`, the height term grows like `L/3`, while elementary primorial and central-binomial bounds keep the remaining costs linear in `n`. Since `L` grows like `n log n`, the [explicit comparison](lean/BrocardEndpoint.lean#L61) forces [`n < 1,000,000`](lean/BrocardBound.lean#L15-L16). See §§2–3 of the [paper](notes/erdos-398.pdf).
-2. **Finite case.** For each `8 ≤ n < 1,000,000`, a certificate digit selects a prime `p ≡ 3 mod 4` and a nonzero residue `a` with `n! + 1 + a² ≡ 0 mod p`. A square would make `−1` a square modulo `p`. [KernelSound.lean](lean/KernelSound.lean) proves this argument and the correctness of segment joins. [KernelSmall.lean](lean/KernelSmall.lean) covers the remaining indices below 8 and proves the finite exclusion. Lean reduces every certificate chunk with `decide +kernel`; `BrocardKernel.complete` reports **no axioms**. The generator is not trusted to establish any mathematical assertion. See §4 of the [paper](notes/erdos-398.pdf).
+1. **Large case.** If `n! + 1 = m²` with `n ≥ 15` and `m > 0`, then `X = (m−1)/2` and `Y = (m+1)/2` are consecutive, coprime integers with `XY = n!/4`. Apply the [cyclic spectral estimate](lean/BrocardBound.lean#L10-L12) from OpenAI's `openai/math` library to `(X,Y)` and `(-Y,-X)`. [Adding the two bounds](lean/PrimeBook.lean#L120) gives every prime dividing `XY` the same leading coefficient, `0.309 + 0.155 = 0.464`. For `L = log(XY)`, the height term grows like `L/3`, while elementary primorial and central-binomial bounds keep the remaining costs linear in `n`. Since `L` grows like `n log n`, the [explicit comparison](lean/BrocardEndpoint.lean#L61) forces [`n < 1,000,000`](lean/BrocardBound.lean#L15-L16). See §§2–3 of the [paper](https://arxiv.org/abs/2612.26449).
+2. **Finite case.** For each `8 ≤ n < 1,000,000`, a certificate digit selects a prime `p ≡ 3 mod 4` and a nonzero residue `a` with `n! + 1 + a² ≡ 0 mod p`. A square would make `−1` a square modulo `p`. [KernelSound.lean](lean/KernelSound.lean) proves this argument and the correctness of segment joins. [KernelSmall.lean](lean/KernelSmall.lean) covers the remaining indices below 8 and proves the finite exclusion. Lean reduces every certificate chunk with `decide +kernel`; `BrocardKernel.complete` reports **no axioms**. The generator is not trusted to establish any mathematical assertion. See §4 of the [paper](https://arxiv.org/abs/2612.26449).
 
 **Note.** After this formalization was completed, we became aware of an independent, contemporaneous Lean 4 proof by [Alex Berish](https://github.com/alex-berish/maths/tree/0e0f23c6a772f68363a1fffc1942779c53d31ef4/brocard-ramanujan), which also applies the two-orientation cyclic comparison while treating small prime multiplicities via a period-12 weight over prime powers.
 
