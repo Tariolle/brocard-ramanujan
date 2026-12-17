@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this repository or refer to this proof, please cite the arXiv preprint below."
+type: software
+title: "A Lean Proof of the Brocard-Ramanujan Conjecture"
+authors:
+  - family-names: Tariolle
+    given-names: Florent
+    orcid: "https://orcid.org/0009-0007-4877-3845"
+repository-code: "https://github.com/Tariolle/brocard-ramanujan"
+url: "https://tariolle.com/"
+date-released: "2026-12-15"
+keywords:
+  - Brocard-Ramanujan problem
+  - Erdos problem 398
+  - Lean 4
+  - formal verification
+  - number theory
+preferred-citation:
+  type: article
+  title: "A Lean Proof of the Brocard-Ramanujan Conjecture"
+  authors:
+    - family-names: Tariolle
+      given-names: Florent
+      orcid: "https://orcid.org/0009-0007-4877-3845"
+  journal: "arXiv preprint arXiv:2612.26449"
+  year: 2026
+  month: 12
+  date-released: "2026-12-16"
+  doi: "10.48550/arXiv.2612.26449"
+  url: "https://arxiv.org/abs/2612.26449"
+  identifiers:
+    - type: doi
+      value: "10.48550/arXiv.2612.26449"
+      description: "arXiv DOI"
+    - type: other
+      value: "arXiv:2612.26449"
+      description: "arXiv identifier (math.NT)"
