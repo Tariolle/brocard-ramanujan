@@ -1,6 +1,6 @@
 # A Lean Proof of the Brocard–Ramanujan Conjecture (Erdős #398)
 
-[**Paper (arXiv)**](https://arxiv.org/abs/2612.26449) · [LaTeX source](notes/erdos-398.tex) · [BibTeX bibliography](notes/erdos-398.bib)
+[**Paper (arXiv)**](https://arxiv.org/abs/2612.26449) · [**Palomar registration**](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000178&version=1) · [LaTeX source](notes/erdos-398.tex) · [BibTeX bibliography](notes/erdos-398.bib)
 
 For a natural number `n`, **`n! + 1` is a square exactly when `n` is 4, 5 or 7.**
 
@@ -36,7 +36,7 @@ erdos_398 : {n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}
 Replay complete. Inspect the printed theorem/axiom lists and any explicit hypotheses.
 ```
 
-This is a **source build**. A separate `leanchecker --fresh -v Erdos398Pure` run rechecked the [earlier 859-module proof](https://github.com/Tariolle/brocard-ramanujan/tree/15f52f31b3aa42d7d742f93b5c2e710e75a14769) in a fresh environment using the **same Lean kernel**. It did not cover the later statement wrapper. Palomar verification is pending.
+This is a **source build**. A separate `leanchecker --fresh -v Erdos398Pure` run rechecked the [earlier 859-module proof](https://github.com/Tariolle/brocard-ramanujan/tree/15f52f31b3aa42d7d742f93b5c2e710e75a14769) in a fresh environment using the **same Lean kernel**. It did not cover the later statement wrapper.
 
 ## How the proof works
 
@@ -52,6 +52,12 @@ The three [equivalent formulations](lean/Erdos398Pure.lean) and [statement wrapp
 [Replay](lean/replay.py) checks the Lean version/commit and the [806 upstream Git blobs](lean/oai-blobs.txt), regenerates all 43 certificate files with LF line endings via [make_certificate.py](lean/make_certificate.py) (the [base](lean/BrocardKernel/Base.lean) and [join](lean/BrocardKernel/Certificate.lean) files included here for inspection plus 41 numbered data files generated on demand), checks [their SHA-256 hashes](lean/certificate-sha256.txt), and builds in a temporary directory. A full replay compiles 860 modules including 11 application modules (859 modules up through `Erdos398Pure`). Use `--full --skip-sieve` for the large bound alone, `--finite-only` for the finite theorem, or `--keep-temp` to retain the compiled `.olean` directory (e.g. for `leanchecker`). Omitting `--full` skips attaching the spectral inequality (`BrocardBound`) and the final classification.
 
 The first complete Lean proof using only the three standard axioms was committed in [`15f52f3`](https://github.com/Tariolle/brocard-ramanujan/commit/15f52f31b3aa42d7d742f93b5c2e710e75a14769) (15 December 2026, 11:08:36 UTC). The earlier [native checkpoint](https://github.com/Tariolle/brocard-ramanujan/tree/d7b08e3d5ff536f5f39830d547b6eab9cd64aef4), including the [original finite sieve](https://github.com/Tariolle/brocard-ramanujan/blob/d7b08e3d5ff536f5f39830d547b6eab9cd64aef4/lean/original/Brocard.lean), remains in Git history; it required one `native_decide` axiom and is not imported by the current development.
+
+## Palomar registration
+
+The [self-contained Lean 4.36.0 package at `0648262`](https://github.com/Tariolle/brocard-ramanujan/tree/064826230832ae3fdbad50cc0b242df1a528839b) was registered on December 18, 2026 as [PALOMAR-2026-12-18-000178, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000178&version=1).
+
+Palomar verified `Erdos398.erdos_398` with the Lean kernel, `nanoda` and `con-ron`. The theorem depends only on `propext`, `Classical.choice` and `Quot.sound`. The registered package contains the same mathematical argument as the Lean 4.34.1 development on `main`.
 
 ## Independent AI-assisted verification
 
